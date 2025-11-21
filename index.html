@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsh's Birthday Countdown</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #000;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('bday.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.4;
+            z-index: -1;
+        }
+        
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: -1;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+            z-index: 1;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+            background: linear-gradient(45deg, #ff8a00, #e52e71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+        
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .flip-card {
+            position: relative;
+            width: 130px;
+            height: 150px;
+            perspective: 1000px;
+            margin-bottom: 15px;
+        }
+        
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .flip-card.flipping .flip-card-inner {
+            transform: rotateX(180deg);
+        }
+        
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 4.5rem;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .flip-card-front {
+            background: linear-gradient(145deg, #1a1a1a, #2d2d2d);
+            color: #fff;
+            border: 1px solid #444;
+        }
+        
+        .flip-card-back {
+            background: linear-gradient(145deg, #2d2d2d, #1a1a1a);
+            color: #fff;
+            transform: rotateX(180deg);
+            border: 1px solid #555;
+        }
+        
+        .countdown-label {
+            font-size: 1.1rem;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ccc;
+        }
+        
+        .date-display {
+            font-size: 1.5rem;
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 18px 35px;
+            border-radius: 12px;
+            display: inline-block;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Birthday Popup */
+        .birthday-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s;
+        }
+        
+        .popup-content {
+            background: linear-gradient(135deg, #ff5e62, #ff9966);
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.5s;
+            border: 2px solid #ffcc00;
+        }
+        
+        .popup-content h2 {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+        
+        .popup-content p {
+            font-size: 1.8rem;
+            margin-bottom: 35px;
+            font-weight: bold;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            opacity: 0.8;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @media (max-width: 650px) {
+            .flip-card {
+                width: 80px;
+                height: 100px;
+            }
+            
+            .flip-card-front, .flip-card-back {
+                font-size: 2.8rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .popup-content h2 {
+                font-size: 2.5rem;
+            }
+            
+            .popup-content p {
+                font-size: 1.4rem;
+            }
+            
+            .countdown {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fixed background image -->
+    <div class="background-image"></div>
+    <div class="overlay"></div>
+    
+    <div class="container">
+        <h1>Birthday Countdown</h1><p>🥳🥳</p>
+        <p class="subtitle">Counting down to the big day!</p>
+        
+        <div class="countdown">
+            <div class="countdown-item">
+                <div class="flip-card" id="days-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">00</div>
+                        <div class="flip-card-back">00</div>
+                    </div>
+                </div>
+                <div class="countdown-label">Days</div>
+            </div>
+            
+            <div class="countdown-item">
+                <div class="flip-card" id="hours-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">00</div>
+                        <div class="flip-card-back">00</div>
+                    </div>
+                </div>
+                <div class="countdown-label">Hours</div>
+            </div>
+            
+            <div class="countdown-item">
+                <div class="flip-card" id="minutes-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">00</div>
+                        <div class="flip-card-back">00</div>
+                    </div>
+                </div>
+                <div class="countdown-label">Minutes</div>
+            </div>
+            
+            <div class="countdown-item">
+                <div class="flip-card" id="seconds-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">00</div>
+                        <div class="flip-card-back">00</div>
+                    </div>
+                </div>
+                <div class="countdown-label">Seconds</div>
+            </div>
+        </div>
+        
+        <div class="date-display">
+            Saturday, 22 November 2025 (IST)
+        </div>
+    </div>
+    
+    <!-- Birthday Popup -->
+    <div class="birthday-popup" id="birthdayPopup">
+        <div class="popup-content">
+            <h2>🎉 HAPPY BIRTHDAY ARSH! 🎉</h2>
+            <p>Wishing you an amazing day filled with joy and celebration!</p>
+            <button onclick="closePopup()" style="padding: 12px 25px; font-size: 1.2rem; background: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Set the target date (22 November 2025, 00:00 IST)
+        const targetDate = new Date('November 22, 2025 00:00:00 GMT+0530').getTime();
+        
+        // Get the flip card elements
+        const daysCard = document.getElementById('days-card');
+        const hoursCard = document.getElementById('hours-card');
+        const minutesCard = document.getElementById('minutes-card');
+        const secondsCard = document.getElementById('seconds-card');
+        
+        // Get the birthday popup
+        const birthdayPopup = document.getElementById('birthdayPopup');
+        
+        // Store current values to detect changes
+        let currentDays = 0;
+        let currentHours = 0;
+        let currentMinutes = 0;
+        let currentSeconds = 0;
+        
+        // Update the countdown every second
+        const countdown = setInterval(function() {
+            // Get current date and time
+            const now = new Date().getTime();
+            
+            // Calculate the time remaining
+            const timeRemaining = targetDate - now;
+            
+            // If the countdown is over
+            if (timeRemaining < 0) {
+                clearInterval(countdown);
+                showBirthdayPopup();
+                return;
+            }
+            
+            // Calculate days, hours, minutes, seconds
+            const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+            
+            // Format numbers to always have two digits
+            const formattedDays = days.toString().padStart(2, '0');
+            const formattedHours = hours.toString().padStart(2, '0');
+            const formattedMinutes = minutes.toString().padStart(2, '0');
+            const formattedSeconds = seconds.toString().padStart(2, '0');
+            
+            // Update cards if values have changed
+            updateCard(daysCard, formattedDays, currentDays);
+            updateCard(hoursCard, formattedHours, currentHours);
+            updateCard(minutesCard, formattedMinutes, currentMinutes);
+            updateCard(secondsCard, formattedSeconds, currentSeconds);
+            
+            // Store current values
+            currentDays = formattedDays;
+            currentHours = formattedHours;
+            currentMinutes = formattedMinutes;
+            currentSeconds = formattedSeconds;
+            
+        }, 1000);
+        
+        // Function to update a flip card
+        function updateCard(cardElement, newValue, currentValue) {
+            if (newValue !== currentValue) {
+                const front = cardElement.querySelector('.flip-card-front');
+                const back = cardElement.querySelector('.flip-card-back');
+                
+                // Set the new value on the back
+                back.textContent = newValue;
+                
+                // Add flipping class
+                cardElement.classList.add('flipping');
+                
+                // After animation completes, update the front and remove flipping class
+                setTimeout(() => {
+                    front.textContent = newValue;
+                    cardElement.classList.remove('flipping');
+                }, 600); // Match this with the CSS transition duration
+            }
+        }
+        
+        // Function to show the birthday popup
+        function showBirthdayPopup() {
+            birthdayPopup.style.display = 'flex';
+            createConfetti();
+        }
+        
+        // Function to close the popup
+        function closePopup() {
+            birthdayPopup.style.display = 'none';
+        }
+        
+        // Function to create confetti effect
+        function createConfetti() {
+            const colors = ['#f94144', '#f3722c', '#f8961e', '#f9c74f', '#90be6d', '#43aa8b', '#577590', '#7209b7', '#3a86ff'];
+            const container = document.querySelector('.birthday-popup');
+            
+            for (let i = 0; i < 200; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = Math.random() * 100 + 'vh';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = Math.random() * 10 + 8 + 'px';
+                confetti.style.height = Math.random() * 10 + 8 + 'px';
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                
+                container.appendChild(confetti);
+                
+                // Remove confetti after animation completes
+                setTimeout(() => {
+                    if (confetti.parentNode) {
+                        confetti.remove();
+                    }
+                }, 5000);
+            }
+        }
+        
+        // Add fall animation for confetti
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+                100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
